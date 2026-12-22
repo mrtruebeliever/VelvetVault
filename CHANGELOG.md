@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.1.0
+
+- Less help on the way: only the first safes of each kind show the right spot in green with a
+  clear tone. Later on it is a slightly lower click, and what you feel.
+- New option HINTS (ALL, NORMAL, OFF) instead of LIGHT.
+- The arrows above the dial no longer give away that you passed the right number.
+
+## 1.0.0
+
+- First version: 24 safes in six places, seven kinds of locks to open by feel and sound,
+  tilt or buttons, a guard with a lamp, four tools, a daily safe and an endless mode.

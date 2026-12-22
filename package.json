@@ -1,0 +1,320 @@
+{
+  "name": "velvet-vault",
+  "author": "mrtruebeliever",
+  "version": "1.1.0",
+  "license": "MIT",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Velvet Vault",
+    "uuid": "6fe73e2c-3082-4729-a253-d08abf4ca04c",
+    "sdkVersion": "3",
+    "enableMultiJS": false,
+    "manifestVersion": 2,
+    "targetPlatforms": [
+      "emery",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "IMAGE_MENU_ICON",
+          "file": "images/menu_icon.png",
+          "menuIcon": true
+        },
+        {
+          "type": "bitmap",
+          "name": "PLACE0",
+          "file": "images/place0.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "PLACE1",
+          "file": "images/place1.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "PLACE2",
+          "file": "images/place2.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "PLACE3",
+          "file": "images/place3.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "PLACE4",
+          "file": "images/place4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "PLACE5",
+          "file": "images/place5.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "CITY",
+          "file": "images/city.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE00",
+          "file": "images/safe00.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE01",
+          "file": "images/safe01.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE02",
+          "file": "images/safe02.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE03",
+          "file": "images/safe03.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE04",
+          "file": "images/safe04.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE05",
+          "file": "images/safe05.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE06",
+          "file": "images/safe06.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE07",
+          "file": "images/safe07.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE08",
+          "file": "images/safe08.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE09",
+          "file": "images/safe09.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE10",
+          "file": "images/safe10.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE11",
+          "file": "images/safe11.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE12",
+          "file": "images/safe12.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE13",
+          "file": "images/safe13.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE14",
+          "file": "images/safe14.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE15",
+          "file": "images/safe15.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE16",
+          "file": "images/safe16.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE17",
+          "file": "images/safe17.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE18",
+          "file": "images/safe18.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE19",
+          "file": "images/safe19.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE20",
+          "file": "images/safe20.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE21",
+          "file": "images/safe21.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE22",
+          "file": "images/safe22.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "SAFE23",
+          "file": "images/safe23.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "LOOT0",
+          "file": "images/loot0.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "LOOT1",
+          "file": "images/loot1.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "LOOT2",
+          "file": "images/loot2.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "LOOT3",
+          "file": "images/loot3.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "LOOT4",
+          "file": "images/loot4.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "LOOT5",
+          "file": "images/loot5.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "TOOLS",
+          "file": "images/tools.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "LOCKS",
+          "file": "images/locks.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "GUARD0",
+          "file": "images/guard0.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "GUARD1",
+          "file": "images/guard1.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "LOGO",
+          "file": "images/logo.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "METAL_DIAL",
+          "file": "images/metal_dial.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "METAL_PLATE",
+          "file": "images/metal_plate.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "METAL_RINGS",
+          "file": "images/metal_rings.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "VERA0",
+          "file": "images/vera0.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "VERA1",
+          "file": "images/vera1.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "VERA2",
+          "file": "images/vera2.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "CUT0",
+          "file": "images/cut0.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "PIP0",
+          "file": "images/pip0.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "PIP1",
+          "file": "images/pip1.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "PIP2",
+          "file": "images/pip2.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "CUT1",
+          "file": "images/cut1.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "ONYX0",
+          "file": "images/onyx0.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "ONYX1",
+          "file": "images/onyx1.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "ONYX2",
+          "file": "images/onyx2.png"
+        },
+        {
+          "type": "bitmap",
+          "name": "CUT2",
+          "file": "images/cut2.png"
+        }
+      ]
+    }
+  }
+}
