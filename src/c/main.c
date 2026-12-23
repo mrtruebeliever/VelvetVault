@@ -87,7 +87,12 @@ static uint32_t now_ms(void) {
   return (uint32_t)s * 1000 + ms;
 }
 
+static bool s_away;                                // a notification is over the game
+static uint32_t s_day;                             // the day of this daily safe, also when midnight passes
+static void start_daily(void) { s_day = today(); run_daily(&g_run, s_day); }
+
 static void enter(Scene s) {
+  if (s == SC_PLAY && g.scene == SC_RESULT) start_daily();   // only the daily safe goes straight on
   bool city = (s == SC_TITLE && g.scene == SC_OPTIONS) || (s == SC_OPTIONS && g.scene == SC_TITLE);
   g.scene = s;
   g.t = city ? 60 : 0;
@@ -98,6 +103,7 @@ static void enter(Scene s) {
     g_drive.sens = g_save.tilt;
     drive_reset(&g_drive);
     g.ready = 1500;
+    g.paused = s_away;
   }
   if (!city) view_load();
 #ifdef GAME_TEST
@@ -122,6 +128,14 @@ static void start_heist(void) {
   go(SC_PLAY);
 }
 
+// ENDLESS: what is earned counts, also for who stops half-way
+static void bank_endless(void) {
+  g.pay = g_run.opened * 6;
+  if (g_run.opened > g_save.best_opened) g_save.best_opened = g_run.opened;
+  if ((uint32_t)g_run.score > g_save.high) { g_save.high = g_run.score; g.best = true; }
+  g_save.coins = clamp(g_save.coins + g.pay, 0, 9999);
+}
+
 static void finish(void) {
   g.stars = run_stars(&g_run);
   g.pay = 0;
@@ -132,7 +146,7 @@ static void finish(void) {
     g.pay = run_pay(&g_run, g.old_stars);
     g_save.stars[g_run.heist] |= g.stars;
   } else if (g_run.mode == M_DAILY && g.stars) {
-    uint32_t d = today();
+    uint32_t d = s_day;
     if (g_save.daily_day != d || !g_save.daily_stars) {
       g_save.streak = g_save.daily_day + 1 == d && g_save.daily_stars ? g_save.streak + 1 : 1;
       g.pay = 80 + 10 * clamp(g_save.streak, 0, 7);
@@ -141,11 +155,9 @@ static void finish(void) {
     g_save.daily_day = d;
     g_save.daily_stars |= g.stars;
   } else if (g_run.mode == M_ENDLESS) {
-    g.pay = g_run.opened * 6;
-    if (g_run.opened > g_save.best_opened) g_save.best_opened = g_run.opened;
-    if ((uint32_t)g_run.score > g_save.high) { g_save.high = g_run.score; g.best = true; }
+    bank_endless();
   }
-  g_save.coins = clamp(g_save.coins + g.pay, 0, 9999);
+  if (g_run.mode != M_ENDLESS) g_save.coins = clamp(g_save.coins + g.pay, 0, 9999);
   save_store();
   sfx(g.stars || g.best ? S_WIN : S_LOSE);
   go(SC_RESULT);
@@ -192,7 +204,7 @@ static void robot(Cues *q) {
     case SC_MAP: if (g.t > 25) { g_save.tool = plan / 27 % N_TOOLS; g_save.tools[g_save.tool] = 9; go(SC_BRIEF); } return;
     case SC_BRIEF:
       if (g.t > 30) {
-        if (plan % 27 == 25) { run_daily(&g_run, today()); go(SC_PLAY); }
+        if (plan % 27 == 25) { start_daily(); go(SC_PLAY); }
         else if (plan % 27 == 26) { run_endless(&g_run, plan); go(SC_PLAY); }
         else start_heist();
       }
@@ -335,7 +347,7 @@ static void menu_key(ButtonId b) {
       sfx(ok ? S_OK : S_MENU);
       if (up) { g.menu = (g.menu + N_MENU + up) % N_MENU; return; }
       if (g.menu == MENU_HEISTS) go(SC_MAP);
-      if (g.menu == MENU_DAILY) { run_daily(&g_run, today()); go(SC_PLAY); }
+      if (g.menu == MENU_DAILY) { start_daily(); go(SC_PLAY); }
       if (g.menu == MENU_ENDLESS) { run_endless(&g_run, rand() * 17u + time(NULL)); go(SC_PLAY); }
       if (g.menu == MENU_SHOP) { g.row = 0; g.bought = g.poor = false; go(SC_SHOP); }
       if (g.menu == MENU_OPTIONS) { g.row = 0; enter(SC_OPTIONS); }
@@ -375,6 +387,7 @@ static void menu_key(ButtonId b) {
     case SC_RESULT:
       if (g.t < 25) return;
       sfx(S_MENU);
+      if (g_run.mode == M_DAILY && g_run.state != R_WON && ok) { go(SC_PLAY); return; }
       if (g_run.mode != M_HEIST) { go(SC_TITLE); return; }
       if (g_run.state == R_WON) {
         if (g_run.heist == N_HEISTS - 1) { go(SC_END); return; }
@@ -417,6 +430,7 @@ static void back_click(ClickRecognizerRef r, void *ctx) {
     case SC_BRIEF: go(SC_MAP); return;
     case SC_PLAY:
       if (!g.paused) { g.paused = true; drive_button(&g_drive, 0); snd_stop(); return; }
+      if (g_run.mode == M_ENDLESS) { bank_endless(); save_store(); }
       go(g_run.mode == M_HEIST ? SC_MAP : SC_TITLE);
       return;
     case SC_RESULT: go(g_run.mode == M_HEIST ? SC_MAP : SC_TITLE); return;
@@ -454,6 +468,7 @@ static void touch_handler(const TouchEvent *e, void *ctx) {
 }
 
 static void focus_handler(bool in_focus) {
+  s_away = !in_focus;
   drive_button(&g_drive, 0);
   if (in_focus) { s_last = now_ms(); return; }
   if (g.scene == SC_PLAY) g.paused = true;
@@ -499,6 +514,7 @@ static void deinit(void) {
   touch_service_unsubscribe();
   app_focus_service_unsubscribe();
   accel_data_service_unsubscribe();
+  if (g.scene == SC_PLAY && s_next < 0 && g_run.mode == M_ENDLESS) bank_endless();
   save_store();
   glance_update();
   view_unload();

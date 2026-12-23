@@ -69,7 +69,10 @@ static void guard_wait(Run *r, bool first) {
 static void next_lock(Run *r) {
   LockDef d = r->def[r->mode == M_ENDLESS ? 0 : r->idx];
   bool help = r->tool == TOOL_STETHO;
-  lock_init(&r->lock, d.type, d.level, d.dark && !help, &r->rng);
+  // the daily safe: the same codes for everybody, however long the lock before took
+  r->lrng.s = (r->mode == M_DAILY ? r->seed ^ (r->idx + 1) * 0x9E3779B9u : rng_next(&r->rng)) | 1;
+  for (int i = 0; i < 4; i++) rng_next(&r->lrng);
+  lock_init(&r->lock, d.type, d.level, d.dark && !help, &r->lrng);
   if (help) {
     for (int i = 0; i <= MAX_PARTS; i++) r->lock.decoy[i] = -1;
     r->lock.hold_ms = r->lock.hold_ms * 3 / 2 + 80;
@@ -92,7 +95,7 @@ static void endless_lock(Run *r) {
 static void start(Run *r, int mode, uint32_t seed) {
   memset(r, 0, sizeof(*r));
   r->mode = mode;
-  r->rng.s = seed ? seed : 1;
+  r->rng.s = r->seed = seed ? seed : 1;
   for (int i = 0; i < 4; i++) rng_next(&r->rng);
   r->max_strikes = 3;
 }
@@ -192,7 +195,7 @@ void run_key(Run *r, Key k, Cues *q) {
   if (r->state == R_POP) { if (r->pop_t > 500) run_next(r); return; }
   if (r->state != R_PLAY) return;
   if (r->guard == G_LAMP) { if (r->guard_len - r->guard_t > 450) seen(r, q); return; }
-  lock_key(&r->lock, k, &r->rng, q);
+  lock_key(&r->lock, k, &r->lrng, q);
   after(r, q);
 }
 
@@ -247,10 +250,10 @@ void run_tick(Run *r, int ms, Cues *q, Drive *d) {
     return;
   }
   for (; steps && !r->lock.open; steps -= steps > 0 ? 1 : -1) {
-    int hold = lock_turn(&r->lock, steps > 0 ? 1 : -1, &r->rng, q);
+    int hold = lock_turn(&r->lock, steps > 0 ? 1 : -1, &r->lrng, q);
     if (hold) { drive_catch(d, hold); break; }
   }
-  lock_tick(&r->lock, ms, drive_aim(d), &r->rng, q);
+  lock_tick(&r->lock, ms, drive_aim(d), &r->lrng, q);
   after(r, q);
   if (r->state != R_PLAY) return;
   int run = r->tool == TOOL_CLOCK ? ms * 2 / 3 : ms;

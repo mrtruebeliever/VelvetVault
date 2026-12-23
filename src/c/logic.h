@@ -69,7 +69,7 @@ int geiger_ms(int dist);
 typedef struct {
   int32_t ax, level;                              // mg * 16
   int32_t block, stale, acc, hold, btn_ms;
-  int8_t btn;
+  int8_t btn, tap;                                // tap: a press that has not made its step yet
   bool tilting;
   int32_t aim_btn;
   int32_t speed;                                  // steps per second * 256
@@ -113,7 +113,8 @@ typedef struct {
   uint8_t mode, heist, tool, state, n, idx, strikes, max_strikes, guard, guard_level, smoke;
   LockDef def[MAX_LOCKS];
   Lock lock;
-  Rng rng;
+  Rng rng, lrng;                                  // lrng: only for the locks, so the guard cannot change a code
+  uint32_t seed;
   int32_t time, limit, par, used;                 // ms left, ms at the start, ms for the third star
   int32_t guard_t, guard_len, step_t, pop_t;
   int32_t score;

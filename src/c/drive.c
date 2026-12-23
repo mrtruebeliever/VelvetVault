@@ -54,7 +54,7 @@ int drive_aim(const Drive *d) {
 }
 
 void drive_button(Drive *d, int dir) {
-  if (dir && dir != d->btn) d->acc = dir * 256;   // the press itself is one step
+  if (dir && dir != d->btn) { d->acc = dir * 256; d->tap = dir; }   // the press itself is one step
   d->btn = dir;
   d->btn_ms = 0;
 }
@@ -70,7 +70,7 @@ void drive_catch(Drive *d, int ms) {
 
 int drive_steps(Drive *d, int ms, bool still) {
   static const int16_t GAIN[4] = {0, 180, 256, 360};
-  if (d->hold > 0) { d->hold -= ms; d->acc = 0; return 0; }
+  if (d->hold > 0) { d->hold -= ms; d->acc = d->tap = 0; return 0; }
   int want = 0;                                    // steps per second * 256
   if (d->btn) {
     d->btn_ms += ms;
@@ -90,7 +90,8 @@ int drive_steps(Drive *d, int ms, bool still) {
   if (want == 0 || (want > 0) != (d->speed > 0) || abs(want) < abs(d->speed)) d->speed = want == 0 ? 0 : ilim(want, -3 * 256, 3 * 256);
   if (abs(want) > abs(d->speed)) d->speed += ilim(want - d->speed, -up, up);
   else d->speed = want;
-  if (!d->btn && !want) d->acc = 0;
+  if (!d->btn && !want) d->acc = d->tap * 256;       // also when it was let go again at once
+  d->tap = 0;
   d->acc += d->speed * ms / 1000;
   int steps = d->acc / 256;
   d->acc -= steps * 256;

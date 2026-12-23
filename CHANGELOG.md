@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2
+
+- ENDLESS: your record and coins now count when you stop half-way.
+- The daily safe has the same codes on every watch, however long you take, and counts for the day you started it.
+- After a lost daily safe, SELECT really starts it again.
+- A very short press on UP or DOWN always makes its step.
+- A notification while the curtain opens pauses the game.
+
 ## 1.2.1
 
 - The sounds no longer click: the game now makes them itself instead of leaving the notes to the watch.
