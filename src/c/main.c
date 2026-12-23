@@ -1,4 +1,5 @@
 #include "game.h"
+#include "glance.h"
 
 // ---------------------------------------------------------------------------
 // Velvet Vault - opening funny safes by feel, for the Pebble Time 2 (emery)
@@ -474,6 +475,16 @@ static void init(void) {
   s_last = now_ms();
   s_timer = app_timer_register(TICK_MS, tick, NULL);
 }
+// The line under the name in the app menu.
+static void glance_update(void) {
+  char b[40] = "";
+  int stars = 0;
+  for (int i = 0; i < N_HEISTS; i++) stars += __builtin_popcount(g_save.stars[i] & 7);
+  if (g_save.high) snprintf(b, sizeof(b), "Best: %lu", (unsigned long)g_save.high);
+  else if (stars) snprintf(b, sizeof(b), "%d/%d stars", stars, N_HEISTS * 3);
+  glance_set(b);
+}
+
 static void deinit(void) {
   if (s_timer) app_timer_cancel(s_timer);
   snd_stop();
@@ -481,6 +492,7 @@ static void deinit(void) {
   app_focus_service_unsubscribe();
   accel_data_service_unsubscribe();
   save_store();
+  glance_update();
   view_unload();
   layer_destroy(s_layer);
   window_destroy(s_window);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Under the name in the app menu: your best ENDLESS score, or your stars.
+
 ## 1.1.0
 
 - Less help on the way: only the first safes of each kind show the right spot in green with a
