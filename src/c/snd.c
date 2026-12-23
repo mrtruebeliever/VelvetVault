@@ -1,4 +1,5 @@
 #include "snd.h"
+#include "player.h"
 
 // Pitches stay at A4 (69) and up: a watch speaker barely moves air below
 // about 400 Hz. GAME_MUTE=1 pebble build never touches the speaker, for the
@@ -67,6 +68,7 @@ static uint32_t now_ms(void) {
   return (uint32_t)s * 1000 + ms;
 }
 
+static const uint8_t TOP[4] = {0, 28, 56, 85};
 static uint32_t s_until;
 static uint8_t s_level;
 
@@ -79,7 +81,6 @@ bool snd_works(void) {
 }
 
 void sfx(Sfx s) {
-  static const uint8_t V[4] = {0, 28, 56, 85};
   const Def *d = &DEFS[s];
   uint32_t now = now_ms();
   if (!snd_works()) return;
@@ -91,7 +92,7 @@ void sfx(Sfx s) {
   for (int i = 0; i < d->count; i++) len += d->n[i].duration_ms;
   s_until = now + len;
   s_level = d->level;
-  speaker_play_notes(d->n, d->count, V[g_volume & 3]);
+  player_notes(d->n, d->count, TOP[g_volume & 3], TOP[g_volume & 3], 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -113,16 +114,14 @@ void snd_theme(void) {
   t[0] = (SpeakerTrack){bass, 64, NULL};
   t[1] = (SpeakerTrack){lead, 33, NULL};
   static const uint8_t V[4] = {0, 24, 48, 72};
-  speaker_play_tracks(t, 2, V[g_volume & 3]);
+  player_play(t, 2, V[g_volume & 3], TOP[g_volume & 3], 0);
   s_until = now_ms() + 4600;
   s_level = 1;
 }
 
 void snd_stop(void) {
   if (snd_works() || s_until > now_ms()) {
-#if !defined(GAME_MUTE) && defined(PBL_SPEAKER)
-    speaker_stop();
-#endif
+    player_stop();
   }
   s_until = now_ms();
 }
